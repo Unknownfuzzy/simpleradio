@@ -1,0 +1,81 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.141'
+    id 'maven-publish'
+}
+
+group = mod_group_id
+version = mod_version
+
+neoForge {
+    runs {
+        client {
+            client()
+            gameDirectory = file("run")
+        }
+
+        server {
+            server()
+            gameDirectory = file("run")
+        }
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs = ['src/main/java']
+            }
+            resources {
+                srcDirs = ['src/main/resources']
+            }
+        }
+    }
+
+    mods {
+        simpleradio {
+            sourceSet project(":neoforge").sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // NeoForge dependency (dev environment)
+    implementation "net.neoforged:neoforge:${neoforge_version}"
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir 'src/generated/resources'
+        }
+    }
+}
+
+// Access transformers (safe check)
+if (file('src/main/resources/META-INF/accesstransformer.cfg').exists()) {
+    minecraft {
+        accessTransformers {
+            file file('src/main/resources/META-INF/accesstransformer.cfg')
+        }
+    }
+}
+
+// Publishing
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+
+    repositories {
+        maven {
+            url = uri("file://${System.getenv("local_maven")}")
+        }
+    }
+}
+
+// Java settings
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}

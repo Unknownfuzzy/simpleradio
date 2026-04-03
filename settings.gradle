@@ -1,0 +1,4 @@
+rootProject.name = "simpleradio"
+
+include("neoforge")
+include("common")
